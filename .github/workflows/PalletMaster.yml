@@ -36,7 +36,13 @@ jobs:
         run: |
           sed -i -E 's/minSdk[[:space:]]*=[[:space:]]*[0-9]+/minSdk = 26/g' palletmaster/app/build.gradle.kts
           sed -i '/^android {/a\    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_1_8\n        targetCompatibility = JavaVersion.VERSION_1_8\n    }\n    kotlinOptions {\n        jvmTarget = "1.8"\n    }' palletmaster/app/build.gradle.kts
-
+      - name: Fix Kotlin source errors
+        run: |
+          FILE=palletmaster/app/src/main/java/com/example/palletfinder/MainActivity.kt
+          sed -i '/import android.icu.util.PersianCalendar/d' "$FILE"
+          sed -i 's/ULocale.forLocale(java.util.Locale("fa", "IR"))/ULocale.forLocale(java.util.Locale("fa", "IR")).setKeywordValue("calendar", "persian")/' "$FILE"
+          sed -i 's/val persianCalendar = PersianCalendar(android.icu.util.TimeZone.getDefault(), persianLocale).apply { time = now }/val persianCalendar = android.icu.util.Calendar.getInstance(android.icu.util.TimeZone.getDefault(), persianLocale).apply { time = now }/' "$FILE"
+          sed -i 's/singleLine = true/setSingleLine(true)/' "$FILE"
       - name: Build APK
         uses: gradle/gradle-build-action@v3
         with:
