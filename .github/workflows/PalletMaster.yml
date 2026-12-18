@@ -13,10 +13,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,17 +25,16 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK packages
+      - name: Install SDK packages
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Extract PalletMaster source
+      - name: Extract source
         run: unzip -o PalletMaster_Source.zip -d .
 
-      - name: Fix Android and Kotlin settings
+      - name: Fix settings
         run: |
           sed -i 's/minSdk = 23/minSdk = 26/' palletmaster/app/build.gradle.kts
           sed -i '/^android {/a\    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }\n    kotlinOptions {\n        jvmTarget = "17"\n    }' palletmaster/app/build.gradle.kts
-          sed -i 's/\bsingleLine\b/isSingleLine/g' palletmaster/app/src/main/java/com/example/palletfinder/MainActivity.kt
 
       - name: Build APK
         uses: gradle/gradle-build-action@v3
