@@ -33,9 +33,8 @@ jobs:
 
       - name: Fix settings
         run: |
-          sed -i 's/minSdk = 23/minSdk = 26/' palletmaster/app/build.gradle.kts
-          sed -i '/^android {/a\    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }\n    kotlinOptions {\n        jvmTarget = "17"\n    }' palletmaster/app/build.gradle.kts
-
+    
+         sed -i -E 's/minSdk[[:space:]]*=[[:space:]]*[0-9]+/minSdk = 26/g' palletmaster/app/build.gradle.kts
       - name: Build APK
         uses: gradle/gradle-build-action@v3
         with:
